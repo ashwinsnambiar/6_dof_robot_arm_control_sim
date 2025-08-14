@@ -48,6 +48,22 @@ class RobotArm:
         self.joint_limits = joint_limits
         self.current_joint_angles = [param.theta for param in dh_params]
 
+    def set_joint_angles(self, angles):
+        """
+        Set new joint angles for the robot arm, checking joint limits.
+        Args:
+            angles (list or array): List of 6 joint angles (radians).
+        Raises:
+            ValueError: If any angle is out of limits.
+        """
+        if len(angles) != 6:
+            raise ValueError("Exactly 6 joint angles required.")
+        for i, (angle, limit) in enumerate(zip(angles, self.joint_limits)):
+            if not limit.is_within_limits(angle):
+                raise ValueError(f"Joint {i} angle {angle} out of limits ({limit.min_angle}, {limit.max_angle})")
+            self.dh_params[i].theta = angle
+        self.current_joint_angles = list(angles)
+
     def forward_kinematics(self):
         """
         Computes the forward kinematics for the robot arm.

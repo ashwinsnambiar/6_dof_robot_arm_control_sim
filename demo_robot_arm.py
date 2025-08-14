@@ -11,16 +11,14 @@ def main():
 
     # Set new joint angles (example: all joints at 45 degrees)
     new_angles_deg = [45, 30, -45, 60, -30, 90]
-    new_angles_rad = [np.deg2rad(angle) for angle in new_angles_deg]
-    for param, angle in zip(robot.dh_params, new_angles_rad):
-        param.theta = angle
+    new_angles_rad = np.deg2rad(new_angles_deg)
+    robot.set_joint_angles(new_angles_rad)
 
     print("Visualizing pose with new joint angles:", new_angles_deg)
     robot.visualize()
 
     # Set another pose (example: all joints at zero)
-    for param in robot.dh_params:
-        param.theta = 0.0
+    robot.set_joint_angles([0.0] * 6)
 
     print("Visualizing zero pose...")
     robot.visualize()
