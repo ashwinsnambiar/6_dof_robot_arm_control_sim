@@ -2,6 +2,7 @@ from dataclasses import dataclass
 import math
 import numpy as np
 import matplotlib.pyplot as plt
+from scipy.spatial.transform import Rotation
 
 @dataclass
 class DHParameter:
@@ -91,7 +92,7 @@ class RobotArm:
 
     def visualize(self):
         """
-        Visualizes the robot arm in 3D using matplotlib.
+        Visualizes the robot arm in 3D using matplotlib, including end-effector axes.
         """
         _, transforms = self.forward_kinematics()
         xs, ys, zs = [0], [0], [0]  # Start at origin
@@ -106,8 +107,33 @@ class RobotArm:
         ax = fig.add_subplot(111, projection='3d')
         ax.plot(xs, ys, zs, '-o', label='Robot Arm')
         ax.scatter(xs, ys, zs, c='r', s=50, label='Joints')
-        # Indicate the base with a distinct marker
         ax.scatter([0], [0], [0], c='b', s=100, marker='^', label='Base')
+
+        # Draw end-effector axes
+        ee_pose = self.get_end_effector_pose()
+        ee_pos = ee_pose[:3, 3]
+        ee_rot = ee_pose[:3, :3]
+        axis_length = 0.3
+
+        # X axis (red)
+        ax.quiver(
+            ee_pos[0], ee_pos[1], ee_pos[2],
+            ee_rot[0, 0], ee_rot[1, 0], ee_rot[2, 0],
+            length=axis_length, color='r', label='EE X'
+        )
+        # Y axis (green)
+        ax.quiver(
+            ee_pos[0], ee_pos[1], ee_pos[2],
+            ee_rot[0, 1], ee_rot[1, 1], ee_rot[2, 1],
+            length=axis_length, color='g', label='EE Y'
+        )
+        # Z axis (blue)
+        ax.quiver(
+            ee_pos[0], ee_pos[1], ee_pos[2],
+            ee_rot[0, 2], ee_rot[1, 2], ee_rot[2, 2],
+            length=axis_length, color='b', label='EE Z'
+        )
+
         ax.set_xlabel('X')
         ax.set_ylabel('Y')
         ax.set_zlabel('Z')
@@ -161,4 +187,14 @@ class RobotArm:
         """
         pose = self.get_end_effector_pose()
         return pose[:3, 3]
+
+    def print_pos_and_rpy(self):
+        """
+        Print the current end-effector Cartesian position and orientation (roll, pitch, yaw in degrees).
+        """
+        position = self.get_end_effector_position()
+        rot = Rotation.from_matrix(self.get_end_effector_pose()[:3, :3])
+        roll, pitch, yaw = rot.as_euler('xyz', degrees=True)
+        print("Position (x, y, z):", position)
+        print("Orientation (roll, pitch, yaw) [deg]:", (roll, pitch, yaw))
 
