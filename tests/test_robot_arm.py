@@ -24,14 +24,13 @@ def test_forward_kinematics_6dof():
     ]
     joint_limits = [JointLimits(-np.pi, np.pi) for _ in range(6)]
     robot = RobotArm(dh_params, joint_limits)
-    end_effector_pose, transforms = robot.forward_kinematics()
     # Expected position: sum of a values on x-axis, d values on z-axis
     expected_position = np.array([
         sum([p.a for p in dh_params]),
         0,
         dh_params[0].d + dh_params[1].d + dh_params[2].d
     ])
-    np.testing.assert_array_almost_equal(end_effector_pose[:3, 3], expected_position)
+    np.testing.assert_array_almost_equal(robot.get_end_effector_position(), expected_position)
 
 def test_forward_kinematics_identity_pose():
     # All joint angles zero, all alpha zero, all d zero with a=1
@@ -40,10 +39,7 @@ def test_forward_kinematics_identity_pose():
     ]
     joint_limits = [JointLimits(-np.pi, np.pi) for _ in range(6)]
     robot = RobotArm(dh_params, joint_limits)
-    end_effector_pose, _ = robot.forward_kinematics()
-    # End effector should be at (6, 0, 0)
-    expected_position = np.array([6, 0, 0])
-    np.testing.assert_array_almost_equal(end_effector_pose[:3, 3], expected_position)
+    np.testing.assert_array_almost_equal(robot.get_end_effector_position(), np.array([6, 0, 0]))
 
 def test_forward_kinematics_extreme_angles():
     # Set all joints to their maximum limits

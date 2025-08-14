@@ -37,7 +37,7 @@ class JointLimits:
     def is_within_limits(self, angle: float) -> bool:
         """Check if the given angle is within joint limits."""
         return self.min_angle <= angle <= self.max_angle
-
+    
 class RobotArm:
     def __init__(self, dh_params, joint_limits):
         if len(dh_params) != 6:
@@ -47,6 +47,9 @@ class RobotArm:
         self.dh_params = dh_params
         self.joint_limits = joint_limits
         self.current_joint_angles = [param.theta for param in dh_params]
+        self.current_end_effector_pose = None
+        self.current_end_effector_position = None
+        self.update_end_effector_state()
 
     def set_joint_angles(self, angles):
         """
@@ -63,6 +66,12 @@ class RobotArm:
                 raise ValueError(f"Joint {i} angle {angle} out of limits ({limit.min_angle}, {limit.max_angle})")
             self.dh_params[i].theta = angle
         self.current_joint_angles = list(angles)
+        self.update_end_effector_state()
+
+    def update_end_effector_state(self):
+        pose, _ = self.forward_kinematics()
+        self.current_end_effector_pose = pose
+        self.current_end_effector_position = pose[:3, 3]
 
     def forward_kinematics(self):
         """
@@ -105,4 +114,51 @@ class RobotArm:
         ax.set_title('6-DOF Robot Arm Visualization')
         ax.legend()
         plt.show()
+
+    def compute_workspace(self, num_samples_per_joint=20):
+        """
+        Estimate the reachable workspace by sampling joint angles within limits.
+        Returns:
+            workspace_points (np.ndarray): Array of reachable (x, y, z) positions.
+        """
+        import itertools
+
+        # Generate joint angle samples for each joint
+        joint_ranges = [
+            np.linspace(limit.min_angle, limit.max_angle, num_samples_per_joint)
+            for limit in self.joint_limits
+        ]
+        workspace_points = []
+
+        # Sample a subset of all possible combinations for efficiency
+        # Use random sampling if the full grid is too large
+        max_points = 5000
+        all_combinations = list(itertools.product(*joint_ranges))
+        if len(all_combinations) > max_points:
+            import random
+            sampled_combinations = random.sample(all_combinations, max_points)
+        else:
+            sampled_combinations = all_combinations
+
+        for angles in sampled_combinations:
+            self.set_joint_angles(angles)
+            pose, _ = self.forward_kinematics()
+            pos = pose[:3, 3]
+            workspace_points.append(pos)
+
+        return np.array(workspace_points)
+
+    def get_end_effector_pose(self):
+        """
+        Returns the current end-effector pose (4x4 transformation matrix).
+        """
+        pose, _ = self.forward_kinematics()
+        return pose
+
+    def get_end_effector_position(self):
+        """
+        Returns the current end-effector Cartesian position (x, y, z).
+        """
+        pose = self.get_end_effector_pose()
+        return pose[:3, 3]
 
