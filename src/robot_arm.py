@@ -50,6 +50,9 @@ class RobotArm:
         self.current_joint_angles = [param.theta for param in dh_params]
         self.current_end_effector_pose = None
         self.current_end_effector_position = None
+        self.workspace_points = self.compute_workspace(num_samples_per_joint=20)
+        # Approximate workspace as a sphere centered at origin
+        self.approx_workspace_radius = np.max(np.linalg.norm(self.workspace_points, axis=1))
         self.update_end_effector_state()
 
     def set_joint_angles(self, angles):
@@ -140,6 +143,75 @@ class RobotArm:
         ax.set_title('6-DOF Robot Arm Visualization')
         ax.legend()
         plt.show()
+        
+    def animate_motion(self, joint_angle_sequences, interval=100):
+        """
+        Animates the robot arm moving through a sequence of joint angle sets.
+        Args:
+            joint_angle_sequences (list): List of lists/arrays, each containing 6 joint angles (radians).
+            interval (int): Delay between frames in milliseconds.
+        """
+        from matplotlib import animation
+
+        # Use workspace sphere to set fixed plot limits
+        r = self.approx_workspace_radius
+        margin = 0.2
+        lim = r + margin
+
+        fig = plt.figure(figsize=(16, 10))  # Adjust the width and height as needed
+        ax = fig.add_subplot(111, projection='3d')
+
+        def update(frame):
+            ax.cla()
+            self.set_joint_angles(joint_angle_sequences[frame])
+            _, transforms = self.forward_kinematics()
+            xs, ys, zs = [0], [0], [0]
+            for T in transforms:
+                pos = T[:3, 3]
+                xs.append(pos[0])
+                ys.append(pos[1])
+                zs.append(pos[2])
+            ax.plot(xs, ys, zs, '-o', label='Robot Arm')
+            ax.scatter(xs, ys, zs, c='r', s=50, label='Joints')
+            ax.scatter([0], [0], [0], c='b', s=100, marker='^', label='Base')
+
+            # Draw end-effector axes
+            ee_pose = self.get_end_effector_pose()
+            ee_pos = ee_pose[:3, 3]
+            ee_rot = ee_pose[:3, :3]
+            axis_length = 0.3
+            ax.quiver(
+                ee_pos[0], ee_pos[1], ee_pos[2],
+                ee_rot[0, 0], ee_rot[1, 0], ee_rot[2, 0],
+                length=axis_length, color='r'
+            )
+            ax.quiver(
+                ee_pos[0], ee_pos[1], ee_pos[2],
+                ee_rot[0, 1], ee_rot[1, 1], ee_rot[2, 1],
+                length=axis_length, color='g'
+            )
+            ax.quiver(
+                ee_pos[0], ee_pos[1], ee_pos[2],
+                ee_rot[0, 2], ee_rot[1, 2], ee_rot[2, 2],
+                length=axis_length, color='b'
+            )
+            ax.set_xlabel('X')
+            ax.set_ylabel('Y')
+            ax.set_zlabel('Z')
+            ax.set_title('6-DOF Robot Arm Animation')
+            ax.legend(loc='upper left')
+            # Set fixed limits for all frames, centered at origin
+            ax.set_xlim([-lim, lim])
+            ax.set_ylim([-lim, lim])
+            ax.set_zlim([-lim, lim])
+            ax.set_box_aspect([1, 1, 1])  # Equal aspect ratio
+
+        ani = animation.FuncAnimation(
+            fig, update, frames=len(joint_angle_sequences), interval=interval, repeat=False
+        )
+        plt.show()
+
+
 
     def compute_workspace(self, num_samples_per_joint=20):
         """
@@ -149,15 +221,15 @@ class RobotArm:
         """
         import itertools
 
-        # Generate joint angle samples for each joint
+        # Save current joint angles
+        original_angles = list(self.current_joint_angles)
+
         joint_ranges = [
             np.linspace(limit.min_angle, limit.max_angle, num_samples_per_joint)
             for limit in self.joint_limits
         ]
         workspace_points = []
 
-        # Sample a subset of all possible combinations for efficiency
-        # Use random sampling if the full grid is too large
         max_points = 5000
         all_combinations = list(itertools.product(*joint_ranges))
         if len(all_combinations) > max_points:
@@ -171,6 +243,9 @@ class RobotArm:
             pose, _ = self.forward_kinematics()
             pos = pose[:3, 3]
             workspace_points.append(pos)
+
+        # Restore original joint angles
+        self.set_joint_angles(original_angles)
 
         return np.array(workspace_points)
 
@@ -197,4 +272,8 @@ class RobotArm:
         roll, pitch, yaw = rot.as_euler('xyz', degrees=True)
         print("Position (x, y, z):", position)
         print("Orientation (roll, pitch, yaw) [deg]:", (roll, pitch, yaw))
+
+    def is_within_workspace(self, position):
+        """Preliminary check if a Cartesian position is within the approximated workspace sphere."""
+        return np.linalg.norm(position) <= self.approx_workspace_radius
 

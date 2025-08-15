@@ -45,6 +45,9 @@ class InverseKinematicsSolver:
         Returns:
             angles (np.ndarray): Solution joint angles.
         """
+        if not self.robot_arm.is_within_workspace(target_pose[:3, 3]):
+            raise ValueError("Target position is outside the robot's workspace.")
+
         if initial_angles is None:
             angles = np.array(self.robot_arm.current_joint_angles, dtype=float)
         else:
