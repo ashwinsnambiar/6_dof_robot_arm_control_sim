@@ -47,6 +47,7 @@ class RobotArm:
             raise ValueError("Robot arm requires exactly 6 joint limits.")
         self.dh_params = dh_params
         self.joint_limits = joint_limits
+        self.joint_limits_array = np.array([[limit.min_angle, limit.max_angle] for limit in joint_limits])
         self.current_joint_angles = [param.theta for param in dh_params]
         self.current_end_effector_pose = None
         self.current_end_effector_position = None
