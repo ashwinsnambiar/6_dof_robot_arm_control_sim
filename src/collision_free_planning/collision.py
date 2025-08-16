@@ -92,11 +92,16 @@ class CollisionChecker:
         """
         Check non-adjacent segment pairs for self-collision (distance < clearance).
         Returns True if any such pair is too close.
+        Zero-length segments are ignored for adjacency and collision.
         """
-        n = len(segments)
+        # Filter out zero-length segments and keep their original indices
+        nonzero_segments = [(idx, seg) for idx, seg in enumerate(segments) if np.linalg.norm(seg[1] - seg[0]) >= 1e-8]
+        n = len(nonzero_segments)
         for i in range(n):
-            for j in range(i+2, n):  # skip adjacent (i, i+1)
-                if self.segment_segment_distance(segments[i][0], segments[i][1], segments[j][0], segments[j][1]) < self.clearance:
+            idx_i, seg_i = nonzero_segments[i]
+            for j in range(i+2, n):  # skip adjacent in filtered list
+                idx_j, seg_j = nonzero_segments[j]
+                if self.segment_segment_distance(seg_i[0], seg_i[1], seg_j[0], seg_j[1]) < self.clearance:
                     return True
         return False
 

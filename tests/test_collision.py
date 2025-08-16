@@ -91,3 +91,16 @@ def test_segment_segment_distance_one_zero_length_segment():
     closest = C + t * v
     expected = np.linalg.norm(A - closest)
     assert np.isclose(dist, expected), f"Expected {expected}, got {dist}"
+
+def test_self_collision_ignores_zero_length_segments():
+    # Segments: two zero-length, four normal in between
+    C = np.array([-1, 0, 0])
+    D = np.array([0, 0, 0])
+    E = np.array([1, 0, 0])
+    F = np.array([2, 0, 0])
+    G = np.array([3, 0, 0])
+    segments = [(C, D), (D, D), (D, E), (E, F), (F, F), (F, G)]
+    checker = CollisionChecker(robot=DUMMY_ROBOT, spheres=[], clearance=0.1)
+    # The zero-length segments might cause the non-adjacent segments to be considered adjacent
+    # but they should be ignored
+    assert not checker.self_collision(segments)
