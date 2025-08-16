@@ -66,3 +66,28 @@ def test_is_edge_free_through_sphere():
     q_a = np.array([0, 0, 0, 0, 0, 0])
     q_b = np.array([0.9*np.pi, 0, 0, 0, 0, 0])
     assert not checker.is_edge_free(q_a, q_b, edge_resolution=0.1)
+
+def test_segment_segment_distance_zero_length_segments():
+    # Edge case where both segments are zero length
+    A = np.array([1, 2, 3])
+    B = np.array([1, 2, 3])  # Zero-length segment
+    C = np.array([4, 5, 6])
+    D = np.array([4, 5, 6])  # Zero-length segment
+    dist = CollisionChecker.segment_segment_distance(A, B, C, D)
+    expected = np.linalg.norm(A - C)
+    assert np.isclose(dist, expected), f"Expected {expected}, got {dist}"
+
+def test_segment_segment_distance_one_zero_length_segment():
+    # Edge case where one segment is zero length, one is a line
+    A = np.array([1, 2, 3])
+    B = np.array([1, 2, 3])  # Zero-length
+    C = np.array([4, 5, 6])
+    D = np.array([7, 8, 9])
+    dist = CollisionChecker.segment_segment_distance(A, B, C, D)
+    # Should match point-to-segment distance
+    v = D - C
+    t = np.dot(A - C, v) / np.dot(v, v)
+    t = np.clip(t, 0, 1)
+    closest = C + t * v
+    expected = np.linalg.norm(A - closest)
+    assert np.isclose(dist, expected), f"Expected {expected}, got {dist}"

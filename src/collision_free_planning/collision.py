@@ -72,7 +72,11 @@ class CollisionChecker:
             # Segments are parallel; check all endpoint-to-segment distances
             def point_to_segment(P, Q, R):
                 PQ = Q - P
-                t = np.dot(R - P, PQ) / np.dot(PQ, PQ)
+                pq_norm_sq = np.dot(PQ, PQ)
+                if pq_norm_sq < 1e-12:
+                    # Segment is a point
+                    return np.linalg.norm(P - R)
+                t = np.dot(R - P, PQ) / pq_norm_sq
                 t = np.clip(t, 0.0, 1.0)
                 closest = P + t * PQ
                 return np.linalg.norm(closest - R)
