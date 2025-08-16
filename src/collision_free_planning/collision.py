@@ -27,7 +27,12 @@ class CollisionChecker:
         returning the closest point distance minus r (surface-to-surface).
         """
         AB = B - A
-        t = np.dot(C - A, AB) / np.dot(AB, AB)
+        ab_norm_sq = np.dot(AB, AB)
+        if ab_norm_sq < 1e-12:
+            # Segment is a point
+            dist = float(np.linalg.norm(A - C) - r)
+            return dist
+        t = np.dot(C - A, AB) / ab_norm_sq
         t = np.clip(t, 0, 1)
         closest = A + t * AB
         dist = float(np.linalg.norm(closest - C) - r)
