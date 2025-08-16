@@ -3,13 +3,6 @@ import pytest
 from src.robot_arm import DHParameter, JointLimits, RobotArm
 from src.inverse_kinematics_solver import InverseKinematicsSolver
 
-def make_simple_robot():
-    dh_params = [
-        DHParameter(a=1, alpha=0, d=0, theta=0) for _ in range(6)
-    ]
-    joint_limits = [JointLimits(-np.pi, np.pi) for _ in range(6)]
-    return RobotArm(dh_params, joint_limits)
-
 def make_robot():
     # DH parameters from your example (angles in degrees, converted to radians)
     dh_params = [
@@ -23,8 +16,10 @@ def make_robot():
     joint_limits = [JointLimits(-np.pi, np.pi) for _ in range(6)]
     return RobotArm(dh_params, joint_limits)
 
+DUMMY_ROBOT = make_robot()
+
 def test_ik_solver_reaches_target():
-    robot = make_robot()
+    robot = DUMMY_ROBOT
     solver = InverseKinematicsSolver(robot, max_iters=200)
     target_pose = np.eye(4)
     target_pose[0, 3] = 2
@@ -36,7 +31,7 @@ def test_ik_solver_reaches_target():
     np.testing.assert_allclose(robot.get_end_effector_position(), target_pose[:3, 3], atol=1e-3)
 
 def test_ik_solver_multiple_solutions():
-    robot = make_robot()
+    robot = DUMMY_ROBOT
     solver = InverseKinematicsSolver(robot)
     target_pose = np.eye(4)
     target_pose[0, 3] = 2
@@ -55,7 +50,7 @@ def test_ik_solver_select_optimal_solution():
         np.deg2rad([0, 90, -180, 180, 0, 180]),
         np.deg2rad([0, 90, 0, 180, 0, 180]),
     ]
-    solver = InverseKinematicsSolver(make_robot())
+    solver = InverseKinematicsSolver(DUMMY_ROBOT)
     # Test for Solution 1 as current
     current_angles = np.deg2rad([0, 90, 0, 0, 0, 0])
     optimal = solver.select_optimal_solution(solutions, current_angles)
@@ -70,7 +65,7 @@ def test_ik_solver_select_optimal_solution():
     assert np.allclose(optimal, solutions[2], atol=1e-6)
 
 def test_ik_solver_singularity():
-    robot = make_robot()
+    robot = DUMMY_ROBOT
     solver = InverseKinematicsSolver(robot, max_iters=200)
     # Set all joint angles to zero (fully extended, possible singularity)
     singular_angles = np.zeros(6)
@@ -86,7 +81,7 @@ def test_ik_solver_singularity():
     np.testing.assert_allclose(robot.get_end_effector_position(), target_pose[:3, 3], atol=1e-3)
 
 def test_ik_solver_unreachable_pose():
-    robot = make_robot()
+    robot = DUMMY_ROBOT
     solver = InverseKinematicsSolver(robot, max_iters=1000)
     singular_angles = np.zeros(6)
     robot.set_joint_angles(singular_angles)
