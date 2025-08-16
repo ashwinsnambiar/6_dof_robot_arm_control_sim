@@ -3,6 +3,9 @@ from typing import List, Optional
 from src.collision_free_planning.collision import CollisionChecker
 from src.collision_free_planning.rrt_utils import PlanResult, RRTConfig, joint_metric, sample_config, nearest_index, steer
 
+import matplotlib.pyplot as plt
+from matplotlib import animation
+
 class RRTPlanner:
     def __init__(self, checker: CollisionChecker, cfg: RRTConfig, weights: Optional[np.ndarray] = None):
         """
@@ -79,3 +82,75 @@ class RRTPlanner:
         result.best_idx = best_idx
         result.best_dist = best_dist
         return result
+
+    def visualise(self, spheres=None, interval=100):
+        """
+        Visualize the planned path using the robot's animate_motion function and plot obstacles.
+        Args:
+            spheres (list): List of Sphere objects to plot as obstacles.
+            interval (int): Animation frame interval in ms.
+        """
+        
+        if not self.nodes or not self.parents:
+            print("No path to visualize. Run plan() first.")
+            return
+
+        path = self.extract_path(len(self.nodes) - 1)
+        joint_angle_sequences = [np.array(q) for q in path]
+        robot = self.checker.robot
+
+        r = robot.approx_workspace_radius
+        margin = 0.2
+        lim = r + margin
+
+        fig = plt.figure(figsize=(16, 10))
+        ax = fig.add_subplot(111, projection='3d')
+
+        def plot_sphere(ax, sphere, color='r', alpha=0.3):
+            u, v = np.mgrid[0:2*np.pi:20j, 0:np.pi:10j]
+            x = sphere.center[0] + sphere.radius * np.cos(u) * np.sin(v)
+            y = sphere.center[1] + sphere.radius * np.sin(u) * np.sin(v)
+            z = sphere.center[2] + sphere.radius * np.cos(v)
+            ax.plot_surface(x, y, z, color=color, alpha=alpha, linewidth=0)
+
+        def update(frame):
+            ax.cla()
+            robot.set_joint_angles(joint_angle_sequences[frame])
+            _, transforms = robot.forward_kinematics()
+            xs, ys, zs = [0], [0], [0]
+            for T in transforms:
+                pos = T[:3, 3]
+                xs.append(pos[0])
+                ys.append(pos[1])
+                zs.append(pos[2])
+            ax.plot(xs, ys, zs, '-o', label='Robot Arm')
+            ax.scatter(xs, ys, zs, c='r', s=50, label='Joints')
+            ax.scatter([0], [0], [0], c='b', s=100, marker='^', label='Base')
+
+            # Draw obstacles
+            if spheres:
+                for sphere in spheres:
+                    plot_sphere(ax, sphere)
+
+            # Draw end-effector axes
+            ee_pose = robot.get_end_effector_pose()
+            ee_pos = ee_pose[:3, 3]
+            ee_rot = ee_pose[:3, :3]
+            axis_length = 0.3
+            ax.quiver(ee_pos[0], ee_pos[1], ee_pos[2], ee_rot[0, 0], ee_rot[1, 0], ee_rot[2, 0], length=axis_length, color='r')
+            ax.quiver(ee_pos[0], ee_pos[1], ee_pos[2], ee_rot[0, 1], ee_rot[1, 1], ee_rot[2, 1], length=axis_length, color='g')
+            ax.quiver(ee_pos[0], ee_pos[1], ee_pos[2], ee_rot[0, 2], ee_rot[1, 2], ee_rot[2, 2], length=axis_length, color='b')
+            ax.set_xlabel('X')
+            ax.set_ylabel('Y')
+            ax.set_zlabel('Z')
+            ax.set_title('6-DOF Robot Arm Animation with Obstacles')
+            ax.legend(loc='upper left')
+            ax.set_xlim([-lim, lim])
+            ax.set_ylim([-lim, lim])
+            ax.set_zlim([-lim, lim])
+            ax.set_box_aspect([1, 1, 1])
+
+        ani = animation.FuncAnimation(
+            fig, update, frames=len(joint_angle_sequences), interval=interval, repeat=False
+        )
+        plt.show()
