@@ -1,8 +1,12 @@
+import sys
+import os
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
 import numpy as np
 import matplotlib.pyplot as plt
-from src.collision_free_planning.obstacles import Sphere
+from src.collision_free_planning.obstacles import Sphere, make_sphere
 from src.collision_free_planning.joint_segments_creator import joint_positions
-from src.robot_arm import RobotArm
+from src.robot_arm import RobotArm, DHParameter, JointLimits
 
 def plot_sphere(ax, sphere: Sphere, color='r', alpha=0.3):
     u, v = np.mgrid[0:2*np.pi:20j, 0:np.pi:10j]
@@ -52,9 +56,6 @@ def visualize_configs(q1, q2, robot: RobotArm, spheres: list[Sphere]):
     plt.show()
 
 if __name__ == "__main__":
-    from src.robot_arm import DHParameter, JointLimits
-    from src.collision_free_planning.obstacles import make_sphere
-
     robot = RobotArm(
         [DHParameter(a=0.1, alpha=0, d=0, theta=0) for _ in range(6)],
         [JointLimits(min_angle=-np.pi, max_angle=np.pi) for _ in range(6)]

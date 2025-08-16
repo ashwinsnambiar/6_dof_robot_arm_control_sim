@@ -1,3 +1,7 @@
+import sys
+import os
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
 import numpy as np
 from scipy.spatial.transform import Rotation
 from src.robot_arm import DHParameter, JointLimits, RobotArm
