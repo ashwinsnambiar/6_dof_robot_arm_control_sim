@@ -1,0 +1,6 @@
+max_iters: 1000
+alpha: 0.1
+tolerance: 1e-4
+damping: 1e-6
+jacobian_eps: 1e-6
+max_attempts_per_solution: 50
