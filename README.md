@@ -15,7 +15,7 @@ The system supports user input for target poses, trajectory generation, and exec
 - [x] Motion planning with inverse kinematics for each trajectory step
 - [x] Execution and visualization of movement steps
 - [x] Obstacle avoidance
-- [ ] Pick-and-place scenario
+- [x] Pick-and-place scenario
 
 ## Robot Arm Setup
 
@@ -107,6 +107,17 @@ Although an initial approach using task space (or cartesian) trajectory planning
 - Add provision for incorporating more planners like RRT*, PRM, etc.., with the help of a common base planner class.
 - Smoothen motion using weights with Distance metric
 
+## Behavior Tree for Pick-and-Place
+
+To structure the pick-and-place task, a Behavior Tree (BT) was introduced using the `py_trees` framework.
+It provides a modular and extensible framework for sequencing and managing robot actions, making it easier to add more behaviors later too.
+For simplicity, the current implementation keeps the tree structure straightforward.
+Visualization and more advanced features of the BT is not yet proper.
+
+**TODO:**
+- Complete the visualisation
+- Create a combination of the gripper and robot arm and make it more modular.
+
 ## How to Run the Demo
 
 1. Install dependencies:
@@ -149,7 +160,10 @@ Although an initial approach using task space (or cartesian) trajectory planning
    - Note: It might generate collision in the start and goal pose, due to randomisation. 
    Currently to solve it, the rnd_seed parameter is set to 42. It can be removed to randomise again.
 
-This will load the robot configuration, visualize the default pose, and show example joint movements.
+   6. Pick and place demo with behavior trees
+   ```bash
+   python3 demo/demo_pick_and_place_bt.py
+   ```
 
 **NOTE: Some of the demos are not polished enough to run in each and every try. There could be solutions not found for inverse kinematics and collision at start, due to the random generator.**
 

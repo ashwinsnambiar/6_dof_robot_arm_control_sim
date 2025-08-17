@@ -39,7 +39,7 @@ def run_rrt_demo(replay=False):
 
     # Visualize the result, with replay option
     while True:
-        planner.visualise(spheres=spheres, interval=100)
+        planner.visualise(interval=100)
         if not replay:
             break
         ans = input("Replay animation? (y/n): ").strip().lower()

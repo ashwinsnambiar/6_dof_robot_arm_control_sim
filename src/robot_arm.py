@@ -73,6 +73,12 @@ class RobotArm:
         self.current_joint_angles = list(angles)
         self.update_end_effector_state()
 
+    def get_current_joint_angles(self):
+        """
+        Returns the current joint angles of the robot arm.
+        """
+        return list(self.current_joint_angles)
+
     def update_end_effector_state(self):
         pose, _ = self.forward_kinematics()
         self.current_end_effector_pose = pose

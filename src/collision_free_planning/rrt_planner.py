@@ -83,11 +83,10 @@ class RRTPlanner:
         result.best_dist = best_dist
         return result
 
-    def visualise(self, spheres=None, interval=100):
+    def visualise(self, interval=100):
         """
         Visualize the planned path using the robot's animate_motion function and plot obstacles.
         Args:
-            spheres (list): List of Sphere objects to plot as obstacles.
             interval (int): Animation frame interval in ms.
         """
         
@@ -98,6 +97,7 @@ class RRTPlanner:
         path = self.extract_path(len(self.nodes) - 1)
         joint_angle_sequences = [np.array(q) for q in path]
         robot = self.checker.robot
+        spheres = self.checker.spheres
 
         r = robot.approx_workspace_radius
         margin = 0.2
