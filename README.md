@@ -146,7 +146,8 @@ Although an initial approach using task space (or cartesian) trajectory planning
    ```bash
    python3 demo/demo_rrt_motion_planning.py
    ```
-   - Note: It might generate collision in the start and goal pose, due to randomisation.
+   - Note: It might generate collision in the start and goal pose, due to randomisation. 
+   Currently to solve it, the rnd_seed parameter is set to 42. It can be removed to randomise again.
 
 This will load the robot configuration, visualize the default pose, and show example joint movements.
 

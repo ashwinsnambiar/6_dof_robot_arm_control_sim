@@ -4,4 +4,4 @@ goal_bias: 0.08
 goal_tolerance: 0.05
 max_iters: 20000
 clearance: 0.02
-rng_seed:
+rng_seed: 42
