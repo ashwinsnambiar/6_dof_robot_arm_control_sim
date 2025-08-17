@@ -1,23 +1,24 @@
 import sys
 import os
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 import numpy as np
-from src.collision_free_planning.rrt_planner import RRTPlanner
+from src.collision_free_planning.rrt_planner.rrt_planner import RRTPlanner
 from src.collision_free_planning.collision import CollisionChecker
-from src.collision_free_planning.rrt_utils import load_rrt_config_from_yaml
+from src.collision_free_planning.rrt_planner.rrt_config_loader import (
+    load_rrt_config_from_yaml,
+)
 from src.collision_free_planning.obstacles import make_sphere
 from src.robot_arm_config_loader import load_robot_arm_from_yaml
 
+
 def run_rrt_demo(replay=False):
-    robot = load_robot_arm_from_yaml('config/robot_arm.yaml')
-    cfg = load_rrt_config_from_yaml('config/rrt_config.yaml')
+    robot = load_robot_arm_from_yaml("config/robot_arm.yaml")
+    cfg = load_rrt_config_from_yaml("config/rrt_config.yaml")
 
     # Define obstacles
-    spheres = [
-        make_sphere([0.2, 0.2, 0.1], 0.08),
-        make_sphere([0.3, -0.2, 0.2], 0.08)
-    ]
+    spheres = [make_sphere([0.2, 0.2, 0.1], 0.08), make_sphere([0.3, -0.2, 0.2], 0.08)]
 
     # Create collision checker and planner
     checker = CollisionChecker(robot=robot, spheres=spheres, clearance=cfg.clearance)
@@ -43,8 +44,9 @@ def run_rrt_demo(replay=False):
         if not replay:
             break
         ans = input("Replay animation? (y/n): ").strip().lower()
-        if ans != 'y':
+        if ans != "y":
             break
+
 
 if __name__ == "__main__":
     # Set replay=True to enable replay prompt

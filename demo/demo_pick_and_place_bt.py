@@ -6,9 +6,11 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 import numpy as np
 from scipy.spatial.transform import Rotation
 from src.behavior_trees.pick_and_place_bt import MoveToPose, PickObject, PlaceObject
-from src.collision_free_planning.rrt_planner import RRTPlanner
+from src.collision_free_planning.rrt_planner.rrt_planner import RRTPlanner
 from src.collision_free_planning.collision import CollisionChecker
-from src.collision_free_planning.rrt_utils import load_rrt_config_from_yaml
+from src.collision_free_planning.rrt_planner.rrt_config_loader import (
+    load_rrt_config_from_yaml,
+)
 from src.collision_free_planning.obstacles import make_sphere
 from src.robot_arm_config_loader import load_robot_arm_from_yaml
 from src.inverse_kinematics.dls_ik_solver import DampedLeastSquaresIKSolver

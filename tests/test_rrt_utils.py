@@ -1,5 +1,5 @@
 import numpy as np
-from src.collision_free_planning.rrt_utils import joint_metric, sample_config, nearest_index, steer
+from src.collision_free_planning.planning_utils import joint_metric, sample_config, nearest_index, steer
 from src.collision_free_planning.obstacles import make_sphere
 from src.robot_arm import DHParameter, JointLimits, RobotArm
 from src.collision_free_planning.collision import CollisionChecker

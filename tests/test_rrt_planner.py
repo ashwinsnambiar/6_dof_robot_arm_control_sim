@@ -1,11 +1,14 @@
 import numpy as np
-from src.collision_free_planning.rrt_planner import RRTPlanner
+from src.collision_free_planning.rrt_planner.rrt_planner import RRTPlanner
 from src.collision_free_planning.collision import CollisionChecker
-from src.collision_free_planning.rrt_utils import load_rrt_config_from_yaml
+from src.collision_free_planning.rrt_planner.rrt_config_loader import (
+    load_rrt_config_from_yaml,
+)
 from src.robot_arm_config_loader import load_robot_arm_from_yaml
 
-DUMMY_ROBOT = load_robot_arm_from_yaml('config/robot_arm.yaml')
-RRT_CFG = load_rrt_config_from_yaml('config/rrt_config.yaml')
+DUMMY_ROBOT = load_robot_arm_from_yaml("config/robot_arm.yaml")
+RRT_CFG = load_rrt_config_from_yaml("config/rrt_config.yaml")
+
 
 def test_rrt_planner_empty_scene():
     robot = DUMMY_ROBOT
