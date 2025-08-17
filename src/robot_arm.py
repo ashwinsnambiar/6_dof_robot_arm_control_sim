@@ -272,7 +272,7 @@ class RobotArm:
         rot = Rotation.from_matrix(self.get_end_effector_pose()[:3, :3])
         roll, pitch, yaw = rot.as_euler('xyz', degrees=True)
         print("Position (x, y, z):", position)
-        print("Orientation (roll, pitch, yaw) [deg]:", (roll, pitch, yaw))
+        print("Orientation (roll, pitch, yaw) [deg]:", (float(roll), float(pitch), float(yaw)))
 
     def is_within_workspace(self, position):
         """Preliminary check if a Cartesian position is within the approximated workspace sphere."""

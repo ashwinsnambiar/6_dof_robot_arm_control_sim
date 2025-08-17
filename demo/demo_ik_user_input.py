@@ -4,20 +4,8 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')
 
 import numpy as np
 from scipy.spatial.transform import Rotation
-from src.robot_arm import DHParameter, JointLimits, RobotArm
 from src.inverse_kinematics_solver import InverseKinematicsSolver
-
-def make_robot():
-    dh_params = [
-        DHParameter(a=0, alpha=np.deg2rad(-90), d=1, theta=0),
-        DHParameter(a=1, alpha=0, d=0, theta=0),
-        DHParameter(a=1, alpha=0, d=0, theta=0),
-        DHParameter(a=0, alpha=np.deg2rad(-90), d=1, theta=0),
-        DHParameter(a=0, alpha=np.deg2rad(90), d=0, theta=0),
-        DHParameter(a=0, alpha=0, d=0, theta=0),
-    ]
-    joint_limits = [JointLimits(-np.pi, np.pi) for _ in range(6)]
-    return RobotArm(dh_params, joint_limits)
+from src.robot_arm_config_loader import load_robot_arm_from_yaml
 
 def get_user_pose():
     print("Enter desired Cartesian position and orientation (roll, pitch, yaw in degrees):")
@@ -34,26 +22,31 @@ def get_user_pose():
     return pose
 
 def main():
-    robot = make_robot()
+    robot = load_robot_arm_from_yaml('config/robot_arm.yaml')
     solver = InverseKinematicsSolver(robot)
     print("Current end-effector position and orientation:")
     robot.print_pos_and_rpy()
     robot.visualize()
 
-    target_pose = get_user_pose()
-
-    # Try to solve IK
-    try:
-        angles = solver.solve(target_pose)
-        robot.set_joint_angles(angles)
-        print("\nIK solution found!")
-        print("Joint angles (deg):", np.rad2deg(angles))
-        print("New end-effector position and orientation:")
-        robot.print_pos_and_rpy()
-        robot.visualize()
-    except (RuntimeError, ValueError) as e:
-        print("\nTarget pose is unreachable or violates joint limits.")
-        print("Error:", e)
+    while True:
+        print("\n--- IK User Input ---")
+        target_pose = get_user_pose()
+        # Try to solve IK
+        try:
+            angles = solver.solve(target_pose)
+            robot.set_joint_angles(angles)
+            print("\nIK solution found!")
+            print("Joint angles (deg):", np.rad2deg(angles))
+            print("New end-effector position and orientation:")
+            robot.print_pos_and_rpy()
+            robot.visualize()
+        except (RuntimeError, ValueError) as e:
+            print("\nTarget pose is unreachable or violates joint limits.")
+            print("Error:", e)
+        again = input("Try another pose? (y/n): ").strip().lower()
+        if again not in ['y', 'yes']:
+            print("Exiting interactive IK.")
+            break
 
 if __name__ == "__main__":
     main()

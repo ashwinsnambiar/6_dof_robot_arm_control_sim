@@ -13,8 +13,8 @@ The system supports user input for target poses, trajectory generation, and exec
 - [x] User input for Cartesian target pose (x, y, z, roll, pitch, yaw)
 - [x] Trajectory generation (linear interpolation & SLERP for orientation)
 - [x] Motion planning with inverse kinematics for each trajectory step
-- [ ] Execution and visualization of movement steps
-- [ ] Obstacle avoidance
+- [x] Execution and visualization of movement steps
+- [x] Obstacle avoidance
 - [ ] Pick-and-place scenario
 
 ## Robot Arm Setup
@@ -26,6 +26,9 @@ The robot configuration is loaded from a YAML file for flexibility and ease of m
 1. Defining DH parameters for each joint: theta, d, a, alpha
 2. Setting joint limits (minimum and maximum angles) to prevent unsafe movements
 3. Initializing the robot arm model with the specified parameters
+
+When the robot is initialized, the approximate reachable workspace is calculated as a sphere centered at the base.
+This involves sampling joint configurations to estimate the maximum reach, so it may take some time to load the robot initially.
 
 Once the robot arm is configured, it can be controlled to move to desired poses while respecting the defined joint limits.
 
@@ -79,7 +82,30 @@ SLERP ensures smooth and constant-speed rotation between poses, avoiding artifac
 - Add support for spline interpolation methods for smoother and more flexible path planning.
 - Alternate trajectory if inverse kinematics doesn't converge.
 
+## Motion Planning with RRT
 
+For motion planning in joint space, this project uses the **Rapidly-exploring Random Tree (RRT)** algorithm.
+RRT is well-suited for high-dimensional configuration spaces, such as a 6-DOF manipulator, because it efficiently explores the space using random sampling.
+Even though RRT* is more optimal, the increased complexity did not seem to be that beneficial.
+Starting from the initial configuration, RRT incrementally builds a tree by sampling random joint configurations and connecting them to the nearest existing node if the path is collision-free.
+
+### Rationale
+
+Although an initial approach using task space (or cartesian) trajectory planning was considered, joint space planning was chosen because:
+- It simplifies collision checking for the entire robot.
+- It is computationally faster, as inverse kinematics do not need to be computed at every step.
+
+### Implementation Details
+
+- **Distance Metric**: Weights can be applied to smoothen the motion genrated. TODO: Add it to demo.
+- **Collision Detection**: Obstacles are modeled as spheres for collision detection. This reduces computation while maintaining reasonable accuracy for a stick-robot representation.
+- **Goal Tolerance**: The algorithm stops when a node reaches near the goal configuration (within a defined tolerance).
+- **Handling Unreachable Goals**: If the exact goal configuration is in collision or unreachable, the algorithm will attempt to find the closest valid configuration to the goal within the given tolerance.
+
+**TODO:**
+- Incorporate taking in cartesian start and goal poses and using inverse kinematics to perform the collision-free path planning in joint space.
+- Add provision for incorporating more planners like RRT*, PRM, etc.., with the help of a common base planner class.
+- Smoothen motion using weights with Distance metric
 
 ## How to Run the Demo
 
@@ -89,12 +115,42 @@ SLERP ensures smooth and constant-speed rotation between poses, avoiding artifac
    ```
 
 2. Run the demo script:
+   1. Visualise few different robot poses to check the forward kinematics
    ```bash
-   python3 demo_robot_arm.py
-   python3 demo_ik_use_input.py
+   python3 demo/demo_robot_arm.py
    ```
 
+   2. Move the robot by inputing cartesian pose with inverse kinematics
+   ```bash
+   python3 demo/demo_ik_user_input.py
+   ```
+   - Example input:
+      - [x, y, z , roll, pitch, yaw] = [0.2, -0.1, 0.5, 30, 60, -20] 
+
+      - Also, use the output from the forward kinematics of the demo_robot_arms.py
+
+   3. Demo of a 6 dof robot arm moving from start to goal catesian poses.
+   ```bash
+   python3 demo/demo_trajectory_planning.py
+   ```
+   - Example input:
+      - Start : [0.4, 0.2, 0.4, 0, 0, 0]
+      - Goal_1 : [0.2, 0.4, 0.4, 0, 0, 90]
+      - Goal_2 : [-0.1, -0.4, -0.2, 0, 0, 0]
+
+   4. Visualise a planar 6 dof robot arm at two positions with a sample obstacle
+   ```bash
+   python3 demo/demo_visualise_collision.py
+   ```
+   5. Collision-free motion planning demo with RRT planner
+   ```bash
+   python3 demo/demo_rrt_motion_planning.py
+   ```
+   - Note: It might generate collision in the start and goal pose, due to randomisation.
+
 This will load the robot configuration, visualize the default pose, and show example joint movements.
+
+**NOTE: Some of the demos are not polished enough to run in each and every try. There could be solutions not found for inverse kinematics and collision at start, due to the random generator.**
 
 ## How to Run Tests
 
