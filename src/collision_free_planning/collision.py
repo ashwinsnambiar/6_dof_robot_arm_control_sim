@@ -4,24 +4,29 @@ from src.robot_arm import RobotArm
 from src.collision_free_planning.joint_segments_creator import link_segments
 from typing import List, Tuple
 
+
 class CollisionChecker:
     """
     Collision checking for robot arm in configuration space with spherical obstacles.
     """
 
-    def __init__(self, robot: RobotArm, spheres: List[Sphere], clearance: float):
+    def __init__(
+        self, robot: RobotArm, spheres: List[Sphere], clearance: float
+    ) -> None:
         """
         Args:
             robot (RobotArm): The robot model.
             spheres (List[Sphere]): List of spherical obstacles.
             clearance (float): Minimum allowed distance for collision-free.
         """
-        self.robot = robot
-        self.spheres = spheres
-        self.clearance = clearance
+        self.robot: RobotArm = robot
+        self.spheres: List[Sphere] = spheres
+        self.clearance: float = clearance
 
     @staticmethod
-    def segment_sphere_distance(A: np.ndarray, B: np.ndarray, C: np.ndarray, r: float) -> float:
+    def segment_sphere_distance(
+        A: np.ndarray, B: np.ndarray, C: np.ndarray, r: float
+    ) -> float:
         """
         Compute minimal distance from segment AB to sphere (center C, radius r),
         returning the closest point distance minus r (surface-to-surface).
@@ -42,14 +47,19 @@ class CollisionChecker:
         """
         Returns True if any segment is within clearance of any sphere (collision).
         """
-        for (A, B) in segments:
+        for A, B in segments:
             for s in self.spheres:
-                if self.segment_sphere_distance(A, B, s.center, s.radius) < self.clearance:
+                if (
+                    self.segment_sphere_distance(A, B, s.center, s.radius)
+                    < self.clearance
+                ):
                     return True
         return False
 
     @staticmethod
-    def segment_segment_distance(A: np.ndarray, B: np.ndarray, C: np.ndarray, D: np.ndarray) -> float:
+    def segment_segment_distance(
+        A: np.ndarray, B: np.ndarray, C: np.ndarray, D: np.ndarray
+    ) -> float:
         """
         Compute minimal distance between two 3D segments AB and CD.
         """
@@ -85,11 +95,12 @@ class CollisionChecker:
                 t = np.clip(t, 0.0, 1.0)
                 closest = P + t * PQ
                 return np.linalg.norm(closest - R)
+
             dists = [
                 point_to_segment(A, B, C),
                 point_to_segment(A, B, D),
                 point_to_segment(C, D, A),
-                point_to_segment(C, D, B)
+                point_to_segment(C, D, B),
             ]
             return float(np.min(dists))
 
@@ -100,13 +111,22 @@ class CollisionChecker:
         Zero-length segments are ignored for adjacency and collision.
         """
         # Filter out zero-length segments and keep their original indices
-        nonzero_segments = [(idx, seg) for idx, seg in enumerate(segments) if np.linalg.norm(seg[1] - seg[0]) >= 1e-8]
+        nonzero_segments = [
+            (idx, seg)
+            for idx, seg in enumerate(segments)
+            if np.linalg.norm(seg[1] - seg[0]) >= 1e-8
+        ]
         n = len(nonzero_segments)
         for i in range(n):
             idx_i, seg_i = nonzero_segments[i]
-            for j in range(i+2, n):  # skip adjacent in filtered list
+            for j in range(i + 2, n):  # skip adjacent in filtered list
                 idx_j, seg_j = nonzero_segments[j]
-                if self.segment_segment_distance(seg_i[0], seg_i[1], seg_j[0], seg_j[1]) < self.clearance:
+                if (
+                    self.segment_segment_distance(
+                        seg_i[0], seg_i[1], seg_j[0], seg_j[1]
+                    )
+                    < self.clearance
+                ):
                     return True
         return False
 
@@ -121,7 +141,9 @@ class CollisionChecker:
             return False
         return True
 
-    def is_edge_free(self, q_a: np.ndarray, q_b: np.ndarray, edge_resolution: float) -> bool:
+    def is_edge_free(
+        self, q_a: np.ndarray, q_b: np.ndarray, edge_resolution: float
+    ) -> bool:
         """
         Returns True if all interpolated configurations between q_a and q_b are collision-free.
         Discretizes the edge based on edge_resolution and max joint delta.

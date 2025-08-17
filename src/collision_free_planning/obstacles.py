@@ -2,10 +2,12 @@ from dataclasses import dataclass
 from typing import Iterable
 import numpy as np
 
+
 @dataclass
 class Sphere:
     center: np.ndarray  # shape (3,)
     radius: float
+
 
 def make_sphere(center: Iterable[float], radius: float) -> Sphere:
     """

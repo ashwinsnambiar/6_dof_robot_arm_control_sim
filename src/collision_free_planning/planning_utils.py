@@ -16,7 +16,7 @@ def joint_metric(
 
 
 def sample_config(
-    rng,
+    rng: np.random.Generator,
     joint_limits: np.ndarray,
     goal: np.ndarray,
     goal_bias: float,

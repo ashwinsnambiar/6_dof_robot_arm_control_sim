@@ -2,6 +2,7 @@ from abc import ABC, abstractmethod
 from typing import Optional, List, Union
 import numpy as np
 
+
 class IKSolverBase(ABC):
     @abstractmethod
     def compute_jacobian(self, joint_angles: np.ndarray) -> np.ndarray:
@@ -16,7 +17,7 @@ class IKSolverBase(ABC):
     def solve(
         self,
         target_pose: np.ndarray,
-        initial_angles: Optional[Union[List[float], np.ndarray]] = None
+        initial_angles: Optional[Union[List[float], np.ndarray]] = None,
     ) -> np.ndarray:
         """
         Numerically solve for joint angles to reach the target end-effector pose.
@@ -30,9 +31,7 @@ class IKSolverBase(ABC):
 
     @abstractmethod
     def solve_multiple(
-        self,
-        target_pose: np.ndarray,
-        num_solutions: int = 5
+        self, target_pose: np.ndarray, num_solutions: int = 5
     ) -> List[np.ndarray]:
         """
         Find multiple IK solutions by randomizing initial guesses.
@@ -45,7 +44,7 @@ class IKSolverBase(ABC):
     def select_optimal_solution(
         self,
         solutions: List[np.ndarray],
-        current_angles: Optional[Union[List[float], np.ndarray]] = None
+        current_angles: Optional[Union[List[float], np.ndarray]] = None,
     ) -> np.ndarray:
         """
         Select the IK solution closest to the current joint configuration.

@@ -1,14 +1,19 @@
 import sys
 import os
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 import numpy as np
 from src.robot_arm_config_loader import load_robot_arm_from_yaml
 
+
 def interactive_fk(robot):
     # Prepare joint limits string
     joint_limits_str = " | ".join(
-        [f"J{i+1}: [{np.rad2deg(limit.min_angle):.1f}, {np.rad2deg(limit.max_angle):.1f}]" for i, limit in enumerate(robot.joint_limits)]
+        [
+            f"J{i+1}: [{np.rad2deg(limit.min_angle):.1f}, {np.rad2deg(limit.max_angle):.1f}]"
+            for i, limit in enumerate(robot.joint_limits)
+        ]
     )
     print("Joint limits (degrees):")
     print(joint_limits_str)
@@ -28,13 +33,14 @@ def interactive_fk(robot):
         except Exception as e:
             print(f"Error: {e}. Please enter valid numbers.")
         again = input("Try another angles? (y/n): ").strip().lower()
-        if again not in ['y', 'yes']:
+        if again not in ["y", "yes"]:
             print("Exiting interactive FK.")
             break
 
+
 def main():
     # Load robot from YAML config
-    robot = load_robot_arm_from_yaml('config/robot_arm.yaml')
+    robot = load_robot_arm_from_yaml("config/robot_arm.yaml")
 
     # Visualize default pose
     print("Visualizing default pose...")
@@ -50,6 +56,7 @@ def main():
 
     # Interactive FK
     interactive_fk(robot)
+
 
 if __name__ == "__main__":
     main()

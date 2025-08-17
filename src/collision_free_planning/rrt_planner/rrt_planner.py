@@ -9,12 +9,13 @@ from src.collision_free_planning.planning_utils import (
     steer,
 )
 from src.collision_free_planning.rrt_planner.rrt_config_loader import RRTConfig
+from src.collision_free_planning.base_planner import PlannerBase
 
 import matplotlib.pyplot as plt
 from matplotlib import animation
 
 
-class RRTPlanner:
+class RRTPlanner(PlannerBase):
     def __init__(
         self,
         checker: CollisionChecker,
@@ -117,7 +118,7 @@ class RRTPlanner:
         result.best_dist = best_dist
         return result
 
-    def visualise(self, interval=100):
+    def visualise(self, interval: int = 100) -> None:
         """
         Visualize the planned path using the robot's animate_motion function and plot obstacles.
         Args:

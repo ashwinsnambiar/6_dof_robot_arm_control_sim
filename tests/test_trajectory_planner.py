@@ -1,16 +1,18 @@
 import numpy as np
 from src.trajectory_planner import TrajectoryPlanner
 
+
 class DummyIKSolver:
     def solve_multiple(self, target_pose, num_solutions=5):
         # Return num_solutions dummy joint solutions (just use the translation part for testing)
         pos = target_pose[:3, 3]
         # Each solution is a list of 6 values, slightly varied
-        return [list(pos) + [i, i+1, i+2][:3] for i in range(num_solutions)]
+        return [list(pos) + [i, i + 1, i + 2][:3] for i in range(num_solutions)]
 
     def select_optimal_solution(self, solutions, current_angles=None):
         # For testing, just return the first solution
         return solutions[0]
+
 
 def test_interpolate_linear_position():
     planner = TrajectoryPlanner(steps=5)
@@ -24,14 +26,16 @@ def test_interpolate_linear_position():
     diffs = np.diff(positions, axis=0)
     assert np.allclose(diffs, diffs[0])
 
+
 def test_interpolate_slerp_orientation():
     planner = TrajectoryPlanner(steps=4)
     start = [0, 0, 0, 0, 0, 0]
-    end = [0, 0, 0, 0, 0, np.pi/2]
+    end = [0, 0, 0, 0, 0, np.pi / 2]
     traj = planner.interpolate(start, end)
     np.testing.assert_allclose(traj[0][3:], [0, 0, 0], atol=1e-6)
-    np.testing.assert_allclose(traj[-1][3:], [0, 0, np.pi/2], atol=1e-6)
-    assert 0 < traj[2][5] < np.pi/2
+    np.testing.assert_allclose(traj[-1][3:], [0, 0, np.pi / 2], atol=1e-6)
+    assert 0 < traj[2][5] < np.pi / 2
+
 
 def test_plan_cartesian_space_trajectory_length_and_shape():
     planner = TrajectoryPlanner(steps=7)
@@ -43,10 +47,11 @@ def test_plan_cartesian_space_trajectory_length_and_shape():
     for angles in joint_traj:
         assert len(angles) == 6
 
+
 def test_interpolate_handles_nonzero_orientation():
     planner = TrajectoryPlanner(steps=3)
-    start = [0, 0, 0, np.pi/4, np.pi/4, np.pi/4]
-    end = [0, 0, 0, -np.pi/4, -np.pi/4, -np.pi/4]
+    start = [0, 0, 0, np.pi / 4, np.pi / 4, np.pi / 4]
+    end = [0, 0, 0, -np.pi / 4, -np.pi / 4, -np.pi / 4]
     traj = planner.interpolate(start, end)
     # Check that orientation changes smoothly
     assert traj[0][3] > traj[1][3] > traj[2][3]

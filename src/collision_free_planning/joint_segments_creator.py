@@ -1,8 +1,11 @@
 import numpy as np
 from src.robot_arm import RobotArm
-from typing import Optional
+from typing import Optional, List, Tuple
 
-def joint_positions(q: np.ndarray, robot: Optional[RobotArm] = None) -> list[np.ndarray]:
+
+def joint_positions(
+    q: np.ndarray, robot: Optional[RobotArm] = None
+) -> List[np.ndarray]:
     """
     Returns the positions of all joint origins (p0 to p6) for the given joint angles q.
     Args:
@@ -20,7 +23,10 @@ def joint_positions(q: np.ndarray, robot: Optional[RobotArm] = None) -> list[np.
         positions.append(T[:3, 3])
     return positions
 
-def link_segments(q: np.ndarray, robot: Optional[RobotArm] = None) -> list[tuple[np.ndarray, np.ndarray]]:
+
+def link_segments(
+    q: np.ndarray, robot: Optional[RobotArm] = None
+) -> List[Tuple[np.ndarray, np.ndarray]]:
     """
     Returns the list of link segments as tuples of joint positions.
     Args:
@@ -30,5 +36,5 @@ def link_segments(q: np.ndarray, robot: Optional[RobotArm] = None) -> list[tuple
         List of tuples: [(p0, p1), (p1, p2), ..., (p5, p6)]
     """
     positions = joint_positions(q, robot)
-    segments = [(positions[i], positions[i+1]) for i in range(len(positions)-1)]
+    segments = [(positions[i], positions[i + 1]) for i in range(len(positions) - 1)]
     return segments

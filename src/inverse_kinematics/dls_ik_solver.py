@@ -3,11 +3,12 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 from src.inverse_kinematics.base_ik_solver import IKSolverBase
 from src.inverse_kinematics.ik_config_loader import IKConfig
+from src.robot_arm import RobotArm
 
 
 class DampedLeastSquaresIKSolver(IKSolverBase):
-    def __init__(self, robot_arm, ik_config: IKConfig):
-        self.robot_arm = robot_arm
+    def __init__(self, robot_arm: RobotArm, ik_config: IKConfig) -> None:
+        self.robot_arm: RobotArm = robot_arm
         self.max_iters: int = ik_config.max_iters
         self.tolerance: float = ik_config.tolerance
         self.alpha: float = ik_config.alpha
